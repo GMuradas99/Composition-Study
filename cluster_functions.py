@@ -64,14 +64,25 @@ def cluster_shapes_DBSCAN(df, eps=75, min_samples=3):
 
 def visualize_clusters(img, df, representative_indices, cluster_centers, save_path=None):
     """
-    Visualizes the clusters on the image, highlighting the representative shapes.
+    Visualizes the clusters on the image, highlighting the representative shapes,
+    ensuring only the image's canvas is visible without extra annotations or borders.
     """
 
     # Create a copy to prevent SettingWithCopyWarning
     df = df.copy()
     df['coords'] = df['point_coordinates'].apply(ast.literal_eval)
     
-    fig, ax = plt.subplots(figsize=(12, 8))
+    # Calculate appropriate figure size based on the image size to maintain natural aspect ratio
+    # img.shape usually returns (height, width, channels)
+    height, width = img.shape[:2]
+    dpi = 100
+    figsize = (width / dpi, height / dpi)
+    
+    # Create the figure with strict bounding boxes and 0 margin padding
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1) # Strip margin padding
+    ax.axis('off') # Remove axis border, ticks, and labels
+    
     cmap = plt.get_cmap('tab10')
 
     # Extract polygons
@@ -100,20 +111,22 @@ def visualize_clusters(img, df, representative_indices, cluster_centers, save_pa
         color = cmap(k % 10)
         center = cluster_centers[k]
 
-        # Draw thick outline and center 'X'
+        # Draw thick outline and center 'X' (label is kept for function integrity, but won't show)
         ax.plot(x, y, color=color, linewidth=3, label=f'Region {k+1}')
         ax.scatter(center[0], center[1], color=color, marker='X', s=100, edgecolor='black', zorder=5)
 
-    ax.set_aspect('equal')
-    ax.set_title(f'DBSCAN Clustering ({len(set(df["cluster"])) - (1 if -1 in df["cluster"].values else 0)} Regions)')
+    # Freeze limits to exact image dimensions so nothing spills out
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0) # Flip y-axis to match matplotlib image coordinate systems
 
     if save_path:
-        plt.savefig(save_path, bbox_inches='tight', dpi=300)
-
+        # Save without any surrounding whitespace
+        plt.savefig(save_path, bbox_inches='tight', pad_inches=0, dpi=300)
     else:
         plt.show()
-
-    plt.close()
+    
+    # Close the figure to free up memory
+    plt.close(fig)
 
 def cluster_lines_DBSCAN(df, eps=75, min_samples=3):
     """
@@ -172,14 +185,24 @@ def cluster_lines_DBSCAN(df, eps=75, min_samples=3):
 
 def visualize_lines_clusters(img, df, representative_indices, cluster_centers, save_path=None):
     """
-    Visualizes the clustered lines on the image, highlighting the representative lines.
+    Visualizes the clustered lines on the image, highlighting the representative lines,
+    ensuring only the image's canvas is visible without extra annotations or borders.
     """
 
     # Create a copy to prevent SettingWithCopyWarning
     df = df.copy()
     df['coords'] = df['point_coordinates'].apply(ast.literal_eval)
     
-    fig, ax = plt.subplots(figsize=(12, 8))
+    # Calculate appropriate figure size based on the image size to maintain natural aspect ratio
+    height, width = img.shape[:2]
+    dpi = 100
+    figsize = (width / dpi, height / dpi)
+    
+    # Create the figure with strict bounding boxes and 0 margin padding
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1) # Strip margin padding
+    ax.axis('off') # Remove axis border, ticks, and labels
+    
     cmap = plt.get_cmap('tab10')
 
     # Extract lines
@@ -209,20 +232,22 @@ def visualize_lines_clusters(img, df, representative_indices, cluster_centers, s
         color = cmap(k % 10)
         center = cluster_centers[k]
 
-        # Draw thick line and center 'X'
+        # Draw thick line and center 'X' (label is kept for function integrity, but won't show)
         ax.plot(x, y, color=color, linewidth=3, label=f'Region {k+1}')
         ax.scatter(center[0], center[1], color=color, marker='X', s=100, edgecolor='black', zorder=5)
 
-    ax.set_aspect('equal')
-    n_clusters = len(set(df["cluster"])) - (1 if -1 in df["cluster"].values else 0)
-    ax.set_title(f'Line DBSCAN Clustering ({n_clusters} Regions)')
+    # Freeze limits to exact image dimensions so nothing spills out
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0) # Flip y-axis to match matplotlib image coordinate systems
 
     if save_path:
-        plt.savefig(save_path, bbox_inches='tight', dpi=300)
+        # Save without any surrounding whitespace
+        plt.savefig(save_path, bbox_inches='tight', pad_inches=0, dpi=300)
     else:
         plt.show()
-
-    plt.close()
+    
+    # Close the figure to free up memory
+    plt.close(fig)
 
 def visualize_combined_clusters(img, 
                                 df_fg, rep_indices_fg, centers_fg, 
@@ -230,7 +255,8 @@ def visualize_combined_clusters(img,
                                 save_path=None):
     """
     Visualizes both foreground (red) and background (blue) clusters on the same image, 
-    highlighting their respective representative shapes.
+    highlighting their respective representative shapes, ensuring only the image's 
+    canvas is visible without extra annotations or borders.
     """
 
     # Create copies and parse coordinates
@@ -240,7 +266,15 @@ def visualize_combined_clusters(img,
     df_bg = df_bg.copy()
     df_bg['coords'] = df_bg['point_coordinates'].apply(ast.literal_eval)
     
-    fig, ax = plt.subplots(figsize=(12, 8))
+    # Calculate appropriate figure size based on the image size
+    height, width = img.shape[:2]
+    dpi = 100
+    figsize = (width / dpi, height / dpi)
+    
+    # Create the figure with strict bounding boxes and 0 margin padding
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1) # Strip margin padding
+    ax.axis('off') # Remove axis border, ticks, and labels
 
     # Display background image
     ax.imshow(img)
@@ -261,7 +295,7 @@ def visualize_combined_clusters(img,
         x, y = poly.exterior.xy
         center = centers_bg[k]
         
-        # Only add the label once to keep the legend clean
+        # Only add the label once to keep the legend clean (though legend won't render)
         label = 'Background Rep' if i == 0 else ""
         ax.plot(x, y, color='blue', linewidth=3, label=label)
         ax.scatter(center[0], center[1], color='blue', marker='X', s=100, edgecolor='white', zorder=5)
@@ -286,19 +320,18 @@ def visualize_combined_clusters(img,
         ax.plot(x, y, color='red', linewidth=3, label=label)
         ax.scatter(center[0], center[1], color='red', marker='X', s=100, edgecolor='white', zorder=5)
 
-    ax.set_aspect('equal')
-    
-    # Calculate cluster counts for the title
-    n_bg = len(set(df_bg["cluster"])) - (1 if -1 in df_bg["cluster"].values else 0)
-    n_fg = len(set(df_fg["cluster"])) - (1 if -1 in df_fg["cluster"].values else 0)
-    ax.set_title(f'Combined DBSCAN Clustering (Foreground (Red): {n_fg} Regions, Background (Blue): {n_bg} Regions)')
+    # Freeze limits to exact image dimensions so nothing spills out
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0) # Flip y-axis to match matplotlib image coordinate systems
 
     if save_path:
-        plt.savefig(save_path, bbox_inches='tight', dpi=300)
+        # Save without any surrounding whitespace
+        plt.savefig(save_path, bbox_inches='tight', pad_inches=0, dpi=300)
     else:
         plt.show()
-
-    plt.close()
+        
+    # Close the figure to free up memory
+    plt.close(fig)
 
 def extract_and_cluster_pairs(df, eps=100, min_samples=2):
     df = df.copy()
@@ -341,14 +374,29 @@ def extract_and_cluster_pairs(df, eps=100, min_samples=2):
 
 def visualize_all_segment_pairs(img, original_df, pairs_df, representative_indices, save_path=None):
     """
-    Visualizes all original segments (polygons) and their connection lines using only edges.
-    Non-representative pairs are semi-transparent; representatives are bold and opaque.
+    Visualizes all original segments (polygons) and their connection lines using only edges,
+    ensuring only the image's canvas is visible without extra annotations or borders.
     """
     # Parse coordinates for the original dataset
     orig_df = original_df.copy()
     orig_df['coords'] = orig_df['point_coordinates'].apply(ast.literal_eval)
     
-    fig, ax = plt.subplots(figsize=(12, 8))
+    # Calculate appropriate figure size based on the image size to maintain natural aspect ratio
+    # If img is provided, use its exact height and width, otherwise default to a 12x8 canvas
+    if img is not None:
+        height, width = img.shape[:2]
+        dpi = 100
+        figsize = (width / dpi, height / dpi)
+    else:
+        figsize = (12, 8)
+        dpi = 100
+        width, height = 1200, 800 # default dimensions if image is missing
+    
+    # Create the figure with strict bounding boxes and 0 margin padding
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1) # Strip margin padding
+    ax.axis('off') # Remove axis border, ticks, and labels
+    
     cmap = plt.get_cmap('tab10')
 
     # Display background image
@@ -366,7 +414,7 @@ def visualize_all_segment_pairs(img, original_df, pairs_df, representative_indic
             x, y = poly.exterior.xy
             centroids.append((poly.centroid.x, poly.centroid.y))
             
-            # Only label the first polygon to avoid legend duplicates
+            # Label parameter is kept for compatibility, but won't affect drawing
             lbl = label if idx == 0 else ""
             ax.plot(x, y, color=color, linewidth=linewidth, label=lbl, alpha=alpha)
                 
@@ -410,11 +458,16 @@ def visualize_all_segment_pairs(img, original_df, pairs_df, representative_indic
         draw_pair(pid, fill_color, color=cluster_color, alpha=1.0, linewidth=3, 
                   label=f'Cluster {k+1} Rep')
 
-    ax.set_aspect('equal')
-    ax.set_title(f'Segment Pairs Clustering ({valid_clusters} Clusters Found)')
+    # Set precise axis limit boundaries only if img exists, to maintain proportions
+    if img is not None:
+        ax.set_xlim(0, width)
+        ax.set_ylim(height, 0) # Flipping y-axis to match matplotlib's image coordinate logic
+    else:
+        ax.set_aspect('equal')
 
     if save_path:
-        plt.savefig(save_path, bbox_inches='tight', dpi=300)
+        # Save the visualization with zero outer pad
+        plt.savefig(save_path, bbox_inches='tight', pad_inches=0, dpi=300)
     else:
         plt.show()
 

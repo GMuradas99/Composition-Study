@@ -495,8 +495,8 @@ if __name__ == "__main__":
     import argparse
 
     cli_parser = argparse.ArgumentParser(description="Parse jsPsych experiment session data.")
-    cli_parser.add_argument("--data-dir", default="collected_data/data", help="Path to raw CSV data directory")
-    cli_parser.add_argument("--output-dir", default="parsed_data", help="Directory to save parsed CSVs")
+    cli_parser.add_argument("--data-dir", default="collected_data/data_experts", help="Path to raw CSV data directory")
+    cli_parser.add_argument("--output-dir", default="parsed_data_experts", help="Directory to save parsed CSVs")
     cli_parser.add_argument("--all-sessions", action="store_true", help="Include incomplete/aborted sessions")
     cli_parser.add_argument("--sync-trials", action="store_true", help="Update trials.js with completed counts")
 

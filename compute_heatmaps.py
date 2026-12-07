@@ -12,8 +12,6 @@ shapes_path = 'parsed_data/shapes.csv'
 
 all_df = pd.read_csv(shapes_path)
 
-all_df.head()
-
 conditions = list(all_df['condition'].unique())
 
 nat_image_filenames = all_df.loc[

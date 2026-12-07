@@ -7,8 +7,8 @@ from tqdm import tqdm
 import cluster_functions as cluster
 import visualizing_functions as visualizer
 
-output_dir = 'clustered_labels'
-shapes_path = 'parsed_data/shapes.csv'
+output_dir = 'clustered_labels_experts'
+shapes_path = 'parsed_data_experts/shapes.csv'
 
 all_df = pd.read_csv(shapes_path)
 
@@ -152,6 +152,19 @@ for nat_filename in tqdm(nat_image_filenames):
     rep_indices_pairs_df.to_csv(os.path.join(output_dir, type_img, img_filename, 'clustered_labels', 'Balance_representative_indices.csv'), index=False)
     clustered_pairs_df.reset_index(drop=True, inplace=True)
     clustered_pairs_df.to_csv(os.path.join(output_dir, type_img, img_filename, 'clustered_labels', 'Balance_clustered_labels.csv'), index=True)
+
+    # Segregating
+    filtered_df = all_df[
+            (all_df["image_filename"] == img_filename)
+            & (all_df["condition"] == "Segregating")
+    ]
+    rep_indices_pairs, centers_pairs, clustered_pairs_df = cluster.extract_and_cluster_pairs(filtered_df, eps=100, min_samples=2)
+    cluster.visualize_all_segment_pairs(img, filtered_df, clustered_pairs_df, rep_indices_pairs,
+                                         save_path=os.path.join(output_dir, type_img, img_filename, 'cluster_visuals', 'Segregating.png'))
+    rep_indices_pairs_df = pd.DataFrame(rep_indices_pairs, columns=['cluster', 'representative_index'])
+    rep_indices_pairs_df.to_csv(os.path.join(output_dir, type_img, img_filename, 'clustered_labels', 'Segregating_representative_indices.csv'), index=False)
+    clustered_pairs_df.reset_index(drop=True, inplace=True)
+    clustered_pairs_df.to_csv(os.path.join(output_dir, type_img, img_filename, 'clustered_labels', 'Segregating_clustered_labels.csv'), index=True) 
 
 for art_filename in tqdm(art_image_filenames):
 
